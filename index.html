@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار إجهاد الجهاز المتقدم</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .warning {
+            background: rgba(255, 0, 0, 0.2);
+            border: 2px solid #ff4757;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            max-width: 800px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 71, 87, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin: 20px 0;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .container {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            max-width: 800px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        
+        .status {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .status-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .progress {
+            height: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff4757, #ff6b81);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+        
+        .countdown {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin: 30px 0;
+            color: #ff4757;
+            text-shadow: 0 0 10px rgba(255, 71, 87, 0.7);
+        }
+        
+        .effects-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .effect {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-1000px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .system-info {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin: 20px 0;
+            gap: 15px;
+        }
+        
+        .info-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            min-width: 180px;
+        }
+        
+        .controls {
+            margin: 25px 0;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 71, 87, 0.6);
+        }
+        
+        button:disabled {
+            background: linear-gradient(135deg, #555, #777);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .log-container {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            max-height: 200px;
+            overflow-y: auto;
+            text-align: left;
+            font-family: monospace;
+        }
+        
+        .log-entry {
+            margin: 8px 0;
+            padding: 5px;
+            border-left: 3px solid #ff4757;
+            padding-left: 10px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .countdown {
+                font-size: 2.5rem;
+            }
+            
+            .status {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="effects-container" id="effects"></div>
+    
+    <div class="warning">
+        ⚠️ تحذير: هذا الاختبار سيجهد جهازك بأقصى قوة. قد يتسبب في تباطؤ النظام أو تجمده مؤقتًا. تأكد من حفظ جميع أعمالك قبل البدء.
+    </div>
+    
+    <h1>اختبار إجهاد الجهاز المتقدم</h1>
+    
+    <div class="container">
+        <div class="countdown" id="countdown">01:00</div>
+        
+        <div class="status">
+            <div class="status-item">
+                <h3>استخدام المعالج (CPU)</h3>
+                <div class="progress">
+                    <div class="progress-bar" id="cpuUsage"></div>
+                    <div class="progress-text" id="cpuPercent">0%</div>
+                </div>
+                <p>العمليات النشطة: <span id="workersCount">0</span></p>
+            </div>
+            
+            <div class="status-item">
+                <h3>استخدام الذاكرة (RAM)</h3>
+                <div class="progress">
+                    <div class="progress-bar" id="memUsage"></div>
+                    <div class="progress-text" id="memPercent">0%</div>
+                </div>
+                <p>الحجم المستخدم: <span id="memUsed">0</span> MB</p>
+            </div>
+        </div>
+        
+        <div class="system-info">
+            <div class="info-item">
+                <h3>المتصفح</h3>
+                <p id="browserInfo">...</p>
+            </div>
+            <div class="info-item">
+                <h3>أنوية المعالج</h3>
+                <p id="cpuCores">...</p>
+            </div>
+            <div class="info-item">
+                <h3>الذاكرة المتاحة</h3>
+                <p id="maxMemory">...</p>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="startBtn">بدء الاختبار</button>
+            <button id="stopBtn" disabled>إيقاف الاختبار</button>
+        </div>
+        
+        <div class="log-container" id="logContainer">
+            <div class="log-entry">جاهز لبدء اختبار الإجهاد...</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cpuUsageBar = document.getElementById('cpuUsage');
+            const memUsageBar = document.getElementById('memUsage');
+            const cpuPercent = document.getElementById('cpuPercent');
+            const memPercent = document.getElementById('memPercent');
+            const countdown = document.getElementById('countdown');
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const logContainer = document.getElementById('logContainer');
+            const effectsContainer = document.getElementById('effects');
+            const workersCount = document.getElementById('workersCount');
+            const memUsed = document.getElementById('memUsed');
+            const browserInfo = document.getElementById('browserInfo');
+            const cpuCores = document.getElementById('cpuCores');
+            const maxMemory = document.getElementById('maxMemory');
+            
+            let timeLeft = 60;
+            let workers = [];
+            let memoryHog = [];
+            let isRunning = false;
+            let timerInterval;
+            let cpuUsage = 0;
+            let memoryUsage = 0;
+            let totalMemory = 0;
+            
+            // جمع معلومات النظام
+            function collectSystemInfo() {
+                // معلومات المتصفح
+                browserInfo.textContent = navigator.userAgent.split(')')[0].split('(')[1] || 'متصفح غير معروف';
+                
+                // عدد أنوية المعالج
+                const cores = navigator.hardwareConcurrency || 'غير معروف';
+                cpuCores.textContent = cores;
+                
+                // تقدير الذاكرة القصوى (غير متوفر في جميع المتصفحات)
+                if (performance.memory) {
+                    totalMemory = Math.round(performance.memory.jsHeapSizeLimit / (1024 * 1024));
+                    maxMemory.textContent = `${totalMemory} MB`;
+                } else {
+                    totalMemory = 1024; // قيمة افتراضية
+                    maxMemory.textContent = 'غير معروف';
+                }
+            }
+            
+            // إضافة سجل للأحداث
+            function addLog(message) {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+                logContainer.appendChild(logEntry);
+                logContainer.scrollTop = logContainer.scrollHeight;
+            }
+            
+            // إنشاء تأثيرات بصرية
+            function createEffects() {
+                const colors = ['#ff4757', '#ff6b81', '#ffa502', '#2ed573', '#1e90ff', '#a55eea'];
+                
+                for (let i = 0; i < 20; i++) {
+                    const effect = document.createElement('div');
+                    effect.className = 'effect';
+                    effect.style.width = Math.random() * 200 + 50 + 'px';
+                    effect.style.height = Math.random() * 200 + 50 + 'px';
+                    effect.style.background = `radial-gradient(circle, 
+                        ${colors[Math.floor(Math.random() * colors.length)]}, 
+                        transparent)`;
+                    effect.style.top = Math.random() * 100 + 'vh';
+                    effect.style.left = Math.random() * 100 + 'vw';
+                    effect.style.animationDuration = (Math.random() * 20 + 10) + 's';
+                    effect.style.animationDelay = Math.random() * 5 + 's';
+                    
+                    effectsContainer.appendChild(effect);
+                }
+            }
+            
+            // إجهاد المعالج
+            function stressCPU() {
+                const numCores = navigator.hardwareConcurrency || 4;
+                
+                for (let i = 0; i < numCores * 3; i++) {
+                    const workerCode = `
+                        let running = true;
+                        self.onmessage = function(e) {
+                            if (e.data === 'stop') {
+                                running = false;
+                            }
+                        };
+                        
+                        function work() {
+                            if (!running) return;
+                            let sum = 0;
+                            for (let i = 0; i < 5000000; i++) {
+                                sum += Math.sqrt(Math.random() * Math.random());
+                                sum += Math.sin(Math.random()) * Math.cos(Math.random());
+                            }
+                            self.postMessage('tick');
+                            setTimeout(work, 0);
+                        }
+                        
+                        work();
+                    `;
+                    
+                    const blob = new Blob([workerCode], {type: 'text/javascript'});
+                    const worker = new Worker(URL.createObjectURL(blob));
+                    
+                    worker.onmessage = function(e) {
+                        if (e.data === 'tick') {
+                            cpuUsage = Math.min(100, cpuUsage + 0.5);
+                            cpuPercent.textContent = `${Math.round(cpuUsage)}%`;
+                            cpuUsageBar.style.width = `${cpuUsage}%`;
+                        }
+                    };
+                    
+                    worker.postMessage('start');
+                    workers.push(worker);
+                }
+                
+                workersCount.textContent = workers.length;
+                addLog(`بدأ تحميل المعالج بـ ${workers.length} عملية`);
+            }
+            
+            // إجهاد الذاكرة
+            function stressMemory() {
+                setInterval(() => {
+                    if (!isRunning) return;
+                    
+                    try {
+                        // زيادة استخدام الذاكرة
+                        const blockSize = 5000000;
+                        for (let i = 0; i < 10; i++) {
+                            memoryHog.push(new Array(blockSize).fill(Math.random()));
+                        }
+                        
+                        memoryUsage += 50;
+                        const usagePercent = Math.min(100, (memoryUsage / totalMemory) * 100);
+                        
+                        memPercent.textContent = `${Math.round(usagePercent)}%`;
+                        memUsageBar.style.width = `${usagePercent}%`;
+                        memUsed.textContent = memoryUsage;
+                    } catch (e) {
+                        addLog('تعذر تخصيص المزيد من الذاكرة: ' + e.message);
+                    }
+                }, 1000);
+            }
+            
+            // بدء العد التنازلي
+            function startCountdown() {
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    
+                    const minutes = Math.floor(timeLeft / 60);
+                    const seconds = timeLeft % 60;
+                    countdown.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    
+                    // تغيير لون العد التنازلي عندما يقل الوقت
+                    if (timeLeft < 10) {
+                        countdown.style.animation = 'pulse 0.5s infinite';
+                    }
+                    
+                    if (timeLeft <= 0) {
+                        stopTest();
+                        addLog('انتهى وقت الاختبار');
+                    }
+                }, 1000);
+            }
+            
+            // بدء الاختبار
+            function startTest() {
+                if (isRunning) return;
+                
+                isRunning = true;
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                
+                addLog('بدء اختبار الإجهاد...');
+                
+                stressCPU();
+                stressMemory();
+                startCountdown();
+                createEffects();
+                
+                // محاولة منع الخروج من الصفحة
+                window.addEventListener('beforeunload', function(e) {
+                    if (isRunning) {
+                        e.preventDefault();
+                        e.returnValue = 'هل تريد بالتأكيد مغادرة صفحة اختبار الإجهاد؟';
+                        return e.returnValue;
+                    }
+                });
+            }
+            
+            // إيقاف الاختبار
+            function stopTest() {
+                if (!isRunning) return;
+                
+                isRunning = false;
+                clearInterval(timerInterval);
+                
+                // إيقاف جميع العمال
+                workers.forEach(worker => {
+                    worker.postMessage('stop');
+                    try {
+                        worker.terminate();
+                    } catch (e) {
+                        console.error('خطأ في إيقاف Worker:', e);
+                    }
+                });
+                
+                workers = [];
+                memoryHog = [];
+                
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                
+                cpuUsage = 0;
+                memoryUsage = 0;
+                
+                cpuPercent.textContent = '0%';
+                memPercent.textContent = '0%';
+                cpuUsageBar.style.width = '0%';
+                memUsageBar.style.width = '0%';
+                memUsed.textContent = '0';
+                workersCount.textContent = '0';
+                
+                timeLeft = 60;
+                countdown.textContent = '01:00';
+                countdown.style.animation = '';
+                
+                addLog('تم إيقاف اختبار الإجهاد');
+            }
+            
+            // جمع معلومات النظام عند التحميل
+            collectSystemInfo();
+            addLog('تم تحميل صفحة الاختبار بنجاح');
+            
+            // إضافة مستمعي الأحداث للأزرار
+            startBtn.addEventListener('click', startTest);
+            stopBtn.addEventListener('click', stopTest);
+            
+            // منع القائمة السياقية (النقر بزر الماوس الأيمن)
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                addLog('تم منع القائمة السياقية');
+                return false;
+            });
+            
+            // منع بعض اختصارات لوحة المفاتيح
+            document.addEventListener('keydown', function(e) {
+                if (isRunning && (e.ctrlKey || e.metaKey) && 
+                    (e.key === 'r' || e.key === 'R' || e.key === 'w' || e.key === 'W' || e.key === 'q' || e.key === 'Q')) {
+                    e.preventDefault();
+                    addLog(`تم منع الاختصار: ${e.key}`);
+                }
+                
+                // إضافة اختصار سري لإيقاف الاختبار (Ctrl+Alt+S)
+                if (e.ctrlKey && e.altKey && e.key === 's') {
+                    stopTest();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
